@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<title>Korkutma Oyunu</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: black;
+    color: white;
+    font-family: 'Arial', sans-serif;
+  }
+  #gameArea {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: #111;
+  }
+  #ball {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: red;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 18px;
+    color: white;
+    user-select: none;
+    text-shadow: 1px 1px 3px black;
+  }
+  #score {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 24px;
+    z-index: 10;
+  }
+  #videoSection {
+    display: none;
+    position: fixed;
+    top:0; left:0; width:100vw; height:100vh;
+    background: black;
+    z-index: 100;
+    overflow: hidden;
+  }
+  #scaryVideo {
+    width: 70vw;
+    height: 70vh;
+    object-fit: cover;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 3px solid red;
+    box-shadow: 0 0 30px red;
+    border-radius: 10px;
+  }
+  .threatMessage {
+    position: fixed;
+    color: red;
+    font-weight: bold;
+    font-size: 24px;
+    font-family: 'Arial Black', Arial, sans-serif;
+    text-shadow: 2px 2px 8px black;
+    user-select: none;
+    pointer-events: none;
+    opacity: 0;
+    animation: fadeInOut 4s forwards;
+  }
+
+  @keyframes fadeInOut {
+    0% {opacity: 0;}
+    20% {opacity: 1;}
+    80% {opacity: 1;}
+    100% {opacity: 0;}
+  }
+</style>
+</head>
+<body>
+
+<div id="gameArea">
+  <div id="score">Puan: 0</div>
+  <div id="ball">Topu Yakala!</div>
+</div>
+
+<div id="videoSection">
+  <video id="scaryVideo" autoplay muted>
+    <source src="korkuncvideo.mp4" type="video/mp4" />
+    Video desteklenmiyor.
+  </video>
+</div>
+
+<script>
+  const ball = document.getElementById('ball');
+  const gameArea = document.getElementById('gameArea');
+  const scoreDisplay = document.getElementById('score');
+  const videoSection = document.getElementById('videoSection');
+  const scaryVideo = document.getElementById('scaryVideo');
+
+  let score = 0;
+  const maxScore = 5;
+
+  const gameWidth = window.innerWidth;
+  const gameHeight = window.innerHeight;
+  const ballSize = 100;
+
+  function moveBallRandom() {
+    const x = Math.random() * (gameWidth - ballSize);
+    const y = Math.random() * (gameHeight - ballSize);
+    ball.style.left = x + 'px';
+    ball.style.top = y + 'px';
+  }
+
+  ball.addEventListener('click', () => {
+    score++;
+    scoreDisplay.textContent = 'Puan: ' + score;
+    if (score >= maxScore) {
+      startScaryVideo();
+    } else {
+      moveBallRandom();
+    }
+  });
+
+  function startScaryVideo() {
+    gameArea.style.display = 'none';
+    videoSection.style.display = 'block';
+    scaryVideo.muted = false;
+    scaryVideo.play();
+    spawnThreatMessages();
+  }
+
+  const threatTexts = [
+    "SENİ TAKİP EDİYORUM...",
+    "KENDİNİ GÜVENDE HİSSETME!",
+    "SONUN YAKLAŞIYOR...",
+    "KAÇAMAZSIN!",
+    "BİR SONRAKİ SEN OLACAKSIN!",
+    "GECE GELİYOR...",
+    "KORKUYOR MUSUN?",
+    "GİDİŞİN YOK!",
+  ];
+
+  function spawnThreatMessages() {
+    setInterval(() => {
+      const message = document.createElement('div');
+      message.className = 'threatMessage';
+      message.textContent = threatTexts[Math.floor(Math.random() * threatTexts.length)];
+      const x = Math.random() * (window.innerWidth - 200);
+      const y = Math.random() * (window.innerHeight - 50);
+      message.style.left = x + 'px';
+      message.style.top = y + 'px';
+      videoSection.appendChild(message);
+      setTimeout(() => message.remove(), 4000);
+    }, 1500);
+  }
+
+  moveBallRandom();
+</script>
+
+</body>
+</html>
